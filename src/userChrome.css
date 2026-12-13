@@ -1,0 +1,121 @@
+/* Shizuku — Liquid Glass chrome theme (userChrome.css)
+ *
+ * Glass = translucent surfaces + backdrop blur + 1px specular edge +
+ * soft shadow. Applied only to chrome (tab bar, urlbar, menus,
+ * sidebar), never to web content, so compositing cost stays bounded.
+ * Requires: toolkit.legacyUserProfileCustomizations.stylesheets=true
+ * and a compositor that honours translucency (KWin/Wayland does).
+ * Performance guard: blur radius is modest (18px) and surfaces are
+ * few; if frame times regress, drop --shizuku-blur to 12px.
+ */
+
+:root {
+  --shizuku-blur: 18px;
+  --shizuku-glass: color-mix(in srgb, var(--toolbar-bgcolor) 55%, transparent);
+  --shizuku-glass-strong: color-mix(in srgb, var(--toolbar-bgcolor) 72%, transparent);
+  --shizuku-edge: rgba(255, 255, 255, 0.35);
+  --shizuku-edge-dark: rgba(0, 0, 0, 0.12);
+  --shizuku-radius: 14px;
+  --shizuku-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --shizuku-edge: rgba(255, 255, 255, 0.18);
+    --shizuku-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* ---- Tab bar / toolbar surfaces ---- */
+#navigator-toolbox {
+  background: var(--shizuku-glass) !important;
+  backdrop-filter: blur(var(--shizuku-blur)) saturate(1.6);
+  border-bottom: 1px solid var(--shizuku-edge-dark) !important;
+  box-shadow: inset 0 1px 0 var(--shizuku-edge);
+}
+
+#nav-bar, #TabsToolbar, #PersonalToolbar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* ---- Tabs as floating glass pills ---- */
+.tabbrowser-tab .tab-background {
+  border-radius: calc(var(--shizuku-radius) - 4px) !important;
+  margin-block: 4px !important;
+  border: 1px solid transparent !important;
+  transition: background-color 160ms ease, border-color 160ms ease,
+              box-shadow 160ms ease;
+}
+
+.tabbrowser-tab:hover .tab-background {
+  background: color-mix(in srgb, var(--toolbar-bgcolor) 45%, transparent) !important;
+  border-color: var(--shizuku-edge) !important;
+}
+
+.tabbrowser-tab[selected] .tab-background {
+  background: var(--shizuku-glass-strong) !important;
+  backdrop-filter: blur(var(--shizuku-blur)) saturate(1.8);
+  border-color: var(--shizuku-edge) !important;
+  box-shadow: var(--shizuku-shadow), inset 0 1px 0 var(--shizuku-edge) !important;
+}
+
+/* Unloaded (discarded) tabs: visibly "frosted away" */
+.tabbrowser-tab[pending] .tab-label {
+  opacity: 0.55;
+  font-style: italic;
+}
+
+/* ---- Urlbar as a glass capsule ---- */
+#urlbar-background {
+  background: var(--shizuku-glass-strong) !important;
+  backdrop-filter: blur(var(--shizuku-blur)) saturate(1.6);
+  border: 1px solid var(--shizuku-edge) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 var(--shizuku-edge);
+}
+
+#urlbar[focused] #urlbar-background {
+  box-shadow: var(--shizuku-shadow), inset 0 1px 0 var(--shizuku-edge) !important;
+}
+
+#urlbar .urlbarView {
+  background: var(--shizuku-glass-strong) !important;
+  backdrop-filter: blur(calc(var(--shizuku-blur) + 6px)) saturate(1.7);
+  border: 1px solid var(--shizuku-edge) !important;
+  border-radius: var(--shizuku-radius) !important;
+  box-shadow: var(--shizuku-shadow) !important;
+  margin-top: 6px;
+}
+
+/* ---- Toolbar buttons: glass on hover ---- */
+.toolbarbutton-1 > .toolbarbutton-icon,
+.toolbarbutton-1 > .toolbarbutton-text {
+  border-radius: 10px !important;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.toolbarbutton-1:hover > .toolbarbutton-icon {
+  background: color-mix(in srgb, var(--toolbar-bgcolor) 50%, transparent) !important;
+  box-shadow: inset 0 1px 0 var(--shizuku-edge);
+}
+
+/* ---- Menus / panels / sidebar ---- */
+menupopup, panel, #sidebar-box {
+  --panel-background: var(--shizuku-glass-strong) !important;
+}
+
+menupopup, .panel-viewcontainer, #sidebar-box {
+  backdrop-filter: blur(calc(var(--shizuku-blur) + 6px)) saturate(1.7);
+  border: 1px solid var(--shizuku-edge) !important;
+  border-radius: var(--shizuku-radius) !important;
+  box-shadow: var(--shizuku-shadow) !important;
+}
+
+/* ---- Find bar ---- */
+findbar {
+  background: var(--shizuku-glass) !important;
+  backdrop-filter: blur(var(--shizuku-blur)) saturate(1.6);
+  border-top: 1px solid var(--shizuku-edge) !important;
+}

@@ -1,0 +1,35 @@
+name: ESR patch-apply check
+
+# Weekly (and on demand): fetch the latest ESR, try applying the
+# patch queue to a pristine tree. Success = patches still auto-apply.
+# Failure = a human fixes a few lines; we never ship a stale base.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Latest ESR version
+        id: esr
+        run: echo "version=$(python3 scripts/check_esr.py)" >> "$GITHUB_OUTPUT"
+      - name: Download ESR source tarball
+        run: |
+          V="${{ steps.esr.outputs.version }}"
+          curl -fL -o firefox.tar.xz \
+            "https://ftp.mozilla.org/pub/firefox/releases/${V}/source/firefox-${V}.source.tar.xz" \
+          || curl -fL -o firefox.tar.xz \
+            "https://archive.mozilla.org/pub/firefox/releases/${V}/source/firefox-${V}.source.tar.xz"
+          mkdir engine && tar -xf firefox.tar.xz -C engine --strip-components=1
+      - name: Apply patch queue
+        run: |
+          cd engine
+          shopt -s nullglob
+          for p in ../patches/*.patch; do
+            echo "applying $p"
+            git apply --check "$p" && git apply "$p"
+          done
+          echo "all patches applied cleanly to ESR ${{ steps.esr.outputs.version }}"

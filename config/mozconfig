@@ -1,0 +1,24 @@
+# Shizuku mozconfig — CI build (Linux x86_64)
+# Keep it close to Mozilla's release config; only trim what a
+# lightness-focused fork does not ship.
+
+ac_add_options --enable-application=browser
+ac_add_options --enable-optimize
+ac_add_options --disable-debug
+ac_add_options --disable-tests
+
+# No telemetry / crash reporting pipeline in our builds.
+ac_add_options --disable-crashreporter
+ac_add_options MOZ_TELEMETRY_REPORTING=0
+ac_add_options MOZ_DATA_REPORTING=0
+
+# Branding: unofficial until we have our own assets.
+# (Switch to browser/branding/shizuku once assets exist.)
+ac_add_options --with-branding=browser/branding/unofficial
+ac_add_options --with-app-name=shizuku
+ac_add_options --with-app-basename=Shizuku
+
+# Use sccache when CI provides it.
+ac_add_options --with-ccache=sccache
+
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-shizuku

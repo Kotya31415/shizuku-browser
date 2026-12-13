@@ -1,0 +1,67 @@
+name: Build Shizuku
+
+on:
+  workflow_dispatch:
+    inputs:
+      esr_version:
+        description: "ESR version (blank = latest, e.g. 153.9.0esr)"
+        required: false
+        default: ""
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      # Firefox needs ~30 GB; the stock runner image is full of
+      # toolchains we do not use. Reclaim space first.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android \
+            /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          sudo apt-get clean
+          df -h /
+
+      - name: Resolve ESR version
+        id: esr
+        run: |
+          V="${{ inputs.esr_version }}"
+          if [ -z "$V" ]; then V="$(python3 scripts/check_esr.py)"; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "ESR $V"
+
+      - name: Cache ESR source tarball
+        uses: actions/cache@v4
+        with:
+          path: work/firefox-*.source.tar.xz
+          key: esr-src-${{ steps.esr.outputs.version }}
+
+      - name: sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Build
+        env:
+          ESR_VERSION: ${{ steps.esr.outputs.version }}
+          SCCACHE_GHA_ENABLED: "true"
+        run: bash scripts/ci-build.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shizuku-esr${{ steps.esr.outputs.version }}-linux-x86_64
+          path: dist/
+          retention-days: 30
+
+      - name: Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
