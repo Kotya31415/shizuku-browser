@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CI build: fetch ESR source, apply patch queue, build, package.
-# Runs on GitHub Actions ubuntu-latest; also usable locally.
+# Runs on GitHub Actions ubuntu-24.04; also usable locally.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
