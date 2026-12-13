@@ -9,8 +9,8 @@ ac_add_options --disable-tests
 
 # No telemetry / crash reporting pipeline in our builds.
 ac_add_options --disable-crashreporter
-ac_add_options MOZ_TELEMETRY_REPORTING=0
-ac_add_options MOZ_DATA_REPORTING=0
+unset MOZ_TELEMETRY_REPORTING
+unset MOZ_DATA_REPORTING
 
 # Branding: unofficial until we have our own assets.
 # (Switch to browser/branding/shizuku once assets exist.)
