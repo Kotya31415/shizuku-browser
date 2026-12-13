@@ -22,3 +22,8 @@ ac_add_options --with-app-basename=Shizuku
 ac_add_options --with-ccache=sccache
 
 mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-shizuku
+
+# CI runner is 4 vCPU / 16 GB: cap parallelism and use lld so the
+# link step does not OOM-kill the runner (exit 143 shutdown).
+ac_add_options --enable-linker=lld
+mk_add_options MOZ_MAKE_FLAGS="-j2"

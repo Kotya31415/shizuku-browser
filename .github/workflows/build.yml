@@ -29,6 +29,14 @@ jobs:
           sudo apt-get clean
           df -h /
 
+      - name: Add swap (link step is memory-hungry)
+        run: |
+          sudo fallocate -l 16G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+          free -h
+
       - name: Resolve ESR version
         id: esr
         run: |
