@@ -1,0 +1,17 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DisableFirefoxAccounts": false,
+    "NoDefaultBookmarks": true,
+    "Preferences": {
+      "browser.newtabpage.activity-stream.showSponsored": { "Value": false, "Status": "default" },
+      "browser.newtabpage.activity-stream.showSponsoredTopSites": { "Value": false, "Status": "default" },
+      "browser.newtabpage.activity-stream.feeds.section.topstories": { "Value": false, "Status": "default" },
+      "toolkit.legacyUserProfileCustomizations.stylesheets": { "Value": true, "Status": "default" },
+      "browser.tabs.unloadOnLowMemory": { "Value": true, "Status": "default" },
+      "dom.ipc.processCount": { "Value": 4, "Status": "default" }
+    }
+  }
+}
