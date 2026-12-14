@@ -51,13 +51,9 @@ jobs:
           path: work/firefox-*.source.tar.xz
           key: esr-src-${{ steps.esr.outputs.version }}
 
-      - name: sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
-
       - name: Build
         env:
           ESR_VERSION: ${{ steps.esr.outputs.version }}
-          SCCACHE_GHA_ENABLED: "true"
         run: bash scripts/ci-build.sh
 
       - name: Upload artifact
